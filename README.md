@@ -4,6 +4,10 @@ Lokale Sprachausgabe für Anki Desktop auf Macs mit Apple Silicon und experiment
 
 **Public Beta · Getestet mit Anki 25.09.4 auf macOS mit Apple Silicon.** Auf Intel-Macs wurde die Wiedergabe noch nicht getestet. Windows und Linux werden derzeit nicht unterstützt.
 
+[Kurze Demo mit Ton](docs/Sprechkarte-Demo.mp4) · [Einstellungen ansehen](docs/settings.png)
+
+![Sprechkarte liest eine Beispielfrage mit Lückenhinweis vor](docs/review.png)
+
 ## Installation
 
 Über AnkiWeb installierst du die Erweiterung mit dem Code aus dem Eintrag unter **Extras → Erweiterungen → Erweiterungen herunterladen**. Anki deaktiviert eine bereits aktive GitHub-Version. Nach dem Neustart geht es bei Schritt 2 weiter. Die Einstellungen der beiden Installationen sind getrennt.
