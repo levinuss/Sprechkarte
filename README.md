@@ -52,3 +52,7 @@ Bei ProjektAnki liest das Add-on den Haupttext. Auf der Vorderseite hörst du �
 Mit Python 3.12 und `python3 build.py` entsteht das Add-on ohne Gewichte. Der Modell-Download ist auf das geprüfte Release `model-v1` festgelegt. Für einen separaten Modell-Build erwartet `build_model.py` die entpackten, geprüften Dateien unter `sprechkarte/onnx_models/`.
 
 `python3 -m unittest tests/model_test.py tests/installer_onnx_test.py tests/updates_test.py` führt die Tests für Installer und Updates aus. Für die Reviewer-Tests benötigst du die Anki-Python-Umgebung mit Qt WebEngine. Der Installationscheck `python3 tests/installed_onnx.py` lädt Abhängigkeiten und das Modell in ein temporäres Verzeichnis.
+
+## Lizenz
+
+Der Quellcode von Sprechkarte steht unter der [GNU AGPL v3](LICENSE) (AGPL-3.0-only). Für das separat heruntergeladene [Sprachmodell von Kyutai](MODEL.md) gilt CC BY 4.0.

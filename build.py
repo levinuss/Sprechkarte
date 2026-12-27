@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory(dir=root) as tmp:
     package = Path(tmp) / "Sprechkarte.ankiaddon"
     with ZipFile(package, "w", ZIP_DEFLATED, compresslevel=1) as archive:
         archive.write(root / "MODEL.md", "MODEL.md")
+        archive.write(root / "LICENSE", "LICENSE")
         for name in files:
             archive.write(src / name, name)
     with ZipFile(package) as archive:
