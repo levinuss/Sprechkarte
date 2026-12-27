@@ -122,6 +122,12 @@ def normalize(text, dictionary):
                     value += "."
             return value
         text = re.sub(pattern, expand, text)
+    text = re.sub(r"(?<!\w)Z\. *N\. *(?=[a-zäöü])", "Zustand nach ", text)
+    # Longest dictionary matches (including user rules) have priority.
+    text = re.sub(r"(?<!\w)N\. *(?=meningitidis\b|gonorrhoeae\b)", "Neisseria ", text)
+    text = re.sub(r"(?<!\w)N\. *(?=[a-zäöü])", "Nervus ", text)
+    if text.strip() == "N.":
+        text = "Nervus"
     # Separate the channel count from the letter sequence before voice synthesis.
     text = re.sub(r"(?<![\w.,])([1-9]\d{0,2})[ ‐‑–-]+Kanal[ ‐‑–-]+(?=EKG\b|E Ka Ge\b|Elektrokardiogramm\b)",
                   lambda m: cardinal(int(m[1])) + " Kanal ", text)

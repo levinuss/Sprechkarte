@@ -74,3 +74,15 @@ class NumericAnswers(unittest.TestCase):
         ]:
             with self.subTest(raw=raw):
                 self.assertEqual(for_voice(" ".join(sentences(raw, {}))), spoken)
+
+    def test_nerves(self):
+        terms = json.loads((root / "config.json").read_text())["pronunciation"]
+        for raw, spoken in [
+            ("N.", "Nervus"), ("N. ulnaris", "Nervus ulnaris"),
+            ("N.opticus", "Nervus opticus"), ("N. facialis", "Nervus fazialis"),
+            ("N. meningitidis", "Neisseria meningitidis"),
+            ("N. gonorrhoeae", "Neisseria gonorrhoeae"),
+            ("N. Antwort", "N. Antwort"),
+        ]:
+            self.assertEqual(" ".join(sentences(raw, terms)), spoken)
+        self.assertEqual(sentences("N. ulnaris", {"N. ulnaris": "eigene Regel"}), ["eigene Regel"])
