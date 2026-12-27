@@ -4,7 +4,7 @@ Lokale Sprachausgabe für Anki Desktop auf Macs mit Apple Silicon und experiment
 
 **Public Beta · Getestet mit Anki 25.09.4 auf macOS mit Apple Silicon.** Auf Intel-Macs wurde die Wiedergabe noch nicht getestet. Windows und Linux werden derzeit nicht unterstützt.
 
-[Kurze Demo mit Ton](docs/Sprechkarte-Demo.mp4) · [Einstellungen ansehen](docs/settings.png)
+[Kurze Demo mit Ton](https://levinuss.github.io/Sprechkarte/) · [Einstellungen ansehen](docs/settings.png)
 
 ![Sprechkarte liest eine Beispielfrage mit Lückenhinweis vor](docs/review.png)
 
