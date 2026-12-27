@@ -539,6 +539,9 @@ def apply_settings(values):
         reader.start_voice()
     if hasattr(reader, "bar"):
         reader.bar.sync(mw.state)
+    controller = globals().get("original_audio")
+    if controller and controller.dialog:
+        controller.dialog.refresh()
 
 
 def open_settings(advanced=False):
@@ -574,3 +577,17 @@ if hasattr(mw, "form"):
     mw.form.menuTools.addAction("Sprechkarte – Einstellungen …", open_settings)
     if (ROOT / "mobile.py").is_file():
         mw.form.menuTools.addAction("Sprechkarte – Hörstapel exportieren …", prepare_mobile)
+
+    if all((ROOT / name).is_file() for name in (
+            "mobile_plan.py", "mobile_cache.py", "mobile_template.py", "mobile_player.js")):
+        from .mobile_sync import OriginalAudio
+
+        def mobile_runtime():
+            return dict(cfg), dict(terms), Decisions(data_dir)
+
+        original_audio = OriginalAudio(mw, mobile_runtime)
+        mw.form.menuTools.addAction("Sprechkarte – Originalkarten vertonen …", original_audio.show)
+        gui_hooks.profile_did_open.append(lambda: original_audio.schedule("on_open"))
+        gui_hooks.reviewer_will_end.append(lambda *_: original_audio.schedule("after_review"))
+        gui_hooks.state_did_change.append(original_audio.state_changed)
+        gui_hooks.profile_will_close.append(original_audio.close_profile)
