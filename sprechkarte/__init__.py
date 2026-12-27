@@ -518,6 +518,10 @@ def apply_settings(values):
     was_auto = reader.automatic()
     cloze_changed = cfg["cloze_only"] != updated["cloze_only"]
     cfg.update(values)
+    # An already open exporter shares cfg. Avoid importing its UI on desktop-only sessions.
+    mobile = sys.modules.get(f"{__package__}.mobile")
+    if cloze_changed and mobile is not None:
+        mobile.sync_reveal_mode()
     reader.audio.setVolume(cfg["volume"] / 100)
     if old_auto != cfg["autoplay"]:
         reader.auto = cfg["autoplay"]
@@ -550,6 +554,16 @@ def open_settings(advanced=False):
     return result != 2
 
 
+def prepare_mobile(*_):
+    if not configured():
+        open_setup()
+        return
+    if mw.col is None:
+        return
+    from .mobile import open_mobile
+    return open_mobile(mw, cfg, personal, terms)
+
+
 if hasattr(mw, "form"):
     gui_hooks.profile_did_open.append(first_run)
     mw.form.menuTools.addAction("Sprechkarte einrichten …", open_setup)
@@ -558,3 +572,5 @@ if hasattr(mw, "form"):
     gui_hooks.state_did_change.append(reader.bar.sync)
     mw.addonManager.setConfigAction(__name__, lambda: open_settings(True))
     mw.form.menuTools.addAction("Sprechkarte – Einstellungen …", open_settings)
+    if (ROOT / "mobile.py").is_file():
+        mw.form.menuTools.addAction("Sprechkarte – Hörstapel exportieren …", prepare_mobile)
