@@ -571,8 +571,9 @@ def prepare_mobile(*_):
 if hasattr(mw, "form"):
     gui_hooks.profile_did_open.append(first_run)
     mw.form.menuTools.addAction("Sprechkarte einrichten …", open_setup)
-    from .updates import check_updates
-    mw.form.menuTools.addAction("Sprechkarte – Nach Updates suchen …", lambda *_: check_updates(mw))
+    if not __name__.isdecimal():
+        from .updates import check_updates
+        mw.form.menuTools.addAction("Sprechkarte – Nach Updates suchen …", lambda *_: check_updates(mw))
     from .ui import Bar
     reader.bar = Bar(mw, reader, cfg, open_settings)
     gui_hooks.state_did_change.append(reader.bar.sync)

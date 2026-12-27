@@ -2,7 +2,13 @@
 
 Lokale Sprachausgabe für Anki Desktop auf Macs mit Apple Silicon und experimentell auf Intel-Macs. Jürgen liest mit Pocket TTS 4.0.1. Die Sprachausgabe läuft offline.
 
+**Public Beta · Getestet mit Anki 25.09.4 auf macOS mit Apple Silicon.** Auf Intel-Macs wurde die Wiedergabe noch nicht getestet. Windows und Linux werden derzeit nicht unterstützt.
+
 ## Installation
+
+Über AnkiWeb installierst du die Erweiterung mit dem Code aus dem Eintrag unter **Extras → Erweiterungen → Erweiterungen herunterladen**. Anki deaktiviert eine bereits aktive GitHub-Version. Nach dem Neustart geht es bei Schritt 2 weiter. Die Einstellungen der beiden Installationen sind getrennt.
+
+Alternativ über GitHub:
 
 1. [Sprechkarte.ankiaddon herunterladen](https://github.com/levinuss/Sprechkarte/releases/latest/download/Sprechkarte.ankiaddon). In Anki unter Extras → Erweiterungen → Aus Datei installieren das Paket Sprechkarte.ankiaddon auswählen und Anki neu starten.
 2. Im Assistenten auf „Sprachmodell installieren“ klicken. Nach „Später“ ist der Assistent unter Extras → Sprechkarte einrichten erreichbar.
@@ -14,7 +20,9 @@ Die Laufzeit liegt in `~/Library/Application Support/Sprechkarte/runtime-onnx-v1
 
 ### Updates
 
-Unter **Extras → Sprechkarte – Nach Updates suchen …** fragt das Add-on GitHub nach der aktuellen Version. Öffne bei Bedarf die verlinkte Release-Seite und installiere das neue Paket wie oben beschrieben. Vorhandene Modelldateien bleiben erhalten.
+Für AnkiWeb-Installationen übernimmt Anki die Updates unter **Extras → Erweiterungen → Nach Aktualisierungen suchen**. Verwende nur einen Installationsweg.
+
+Bei der GitHub-Version gilt Folgendes. Unter **Extras → Sprechkarte – Nach Updates suchen …** fragt das Add-on GitHub nach der aktuellen Version. Öffne bei Bedarf die verlinkte Release-Seite und installiere das neue Paket wie oben beschrieben. Vorhandene Modelldateien bleiben erhalten.
 
 ### One-by-One
 
@@ -49,7 +57,7 @@ Bei ProjektAnki liest das Add-on den Haupttext. Auf der Vorderseite hörst du �
 
 ## Entwicklung
 
-Mit Python 3.12 und `python3 build.py` entsteht das Add-on ohne Gewichte. Der Modell-Download ist auf das geprüfte Release `model-v1` festgelegt. Für einen separaten Modell-Build erwartet `build_model.py` die entpackten, geprüften Dateien unter `sprechkarte/onnx_models/`.
+Mit Python 3.12 und `python3 build.py` entstehen zwei Pakete ohne Gewichte. `Sprechkarte.ankiaddon` ist für die manuelle Installation vorgesehen. `Sprechkarte-AnkiWeb.ankiaddon` ist ausschließlich für den Upload auf AnkiWeb bestimmt. Anki vergibt beim Download eine numerische Paket-ID. Mit Ankis Python prüft `python tests/ankiweb_install.py` beide Installationsreihenfolgen in temporären Ordnern. Der Modell-Download ist auf das geprüfte Release `model-v1` festgelegt. Für einen separaten Modell-Build erwartet `build_model.py` die entpackten, geprüften Dateien unter `sprechkarte/onnx_models/`.
 
 `python3 -m unittest tests/model_test.py tests/installer_onnx_test.py tests/updates_test.py` führt die Tests für Installer und Updates aus. Für die Reviewer-Tests benötigst du die Anki-Python-Umgebung mit Qt WebEngine. Der Installationscheck `python3 tests/installed_onnx.py` lädt Abhängigkeiten und das Modell in ein temporäres Verzeichnis.
 
