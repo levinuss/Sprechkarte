@@ -72,7 +72,7 @@ def is_owned_clip_filename(name: Any) -> bool:
 def clip_filename(lines: Sequence[str], voice: str = DEFAULT_VOICE) -> str:
     """Compute a deterministic, content-addressed owned MP3 filename (speed 1.0, 48 kbps)."""
     payload = json.dumps(
-        ["skc-v1", DEFAULT_LANG, voice, CACHE_BAKED_SPEED, CACHE_BITRATE_KBPS, list(lines)],
+        ["skc-v2", DEFAULT_LANG, voice, CACHE_BAKED_SPEED, CACHE_BITRATE_KBPS, list(lines)],
         ensure_ascii=False,
         separators=(",", ":"),
     )

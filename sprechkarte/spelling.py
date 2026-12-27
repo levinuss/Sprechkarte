@@ -57,15 +57,32 @@ def measurement(m):
 _MEASUREMENT = re.compile(r"(?<![\w.,])(\d{1,4})(?:,(\d+))? +(Stunde|Minute|Sekunde|Prozent|Promille|Grad|Meter|Zentimeter|Dezibel|Mikroliter|Mikrometer|Mikromol|Deziliter|Nanogramm|Pikogramm|pro Minute|Milligramm|Mikrogramm|Milliliter|Millimol|Millimeter|Gramm|Kilogramm|Liter|Grad Celsius)\b")
 
 
+# Unlabelled values are common on cloze backs. Leave embedded identifiers
+# alone and preserve leading zeros in codes instead of silently dropping them.
+_VALUE = re.compile(r"(?<!\w)([−-]?)([0-9]+)(?:,([0-9]+))?(?!\w)")
+
+
+def _value(match):
+    sign, whole, fraction = match.groups()
+    if len(whole) > 6 or (len(whole) > 1 and whole.startswith("0")):
+        spoken = " ".join(_SMALL[int(c)] for c in whole)
+    else:
+        spoken = cardinal(int(whole))
+    if fraction:
+        spoken += " Komma " + " ".join(_SMALL[int(c)] for c in fraction)
+    return ("minus " if sign else "") + spoken
+
+
 def for_voice(text):
     """Keep punctuation and sentence prosody. A code is one unsplittable word."""
     def expand(match):
         code = _code(match)
         return "-".join(_SPOKEN[c] for c in code) if code else match[0]
     text = _TOKEN.sub(expand, text)
-    text = re.sub(r"\b(Paragraph(?:en)?) +(\d{1,4})\b", lambda m: m[1]+" "+cardinal(int(m[2])), text)
-    text = re.sub(r"(?<![\w.,])(\d{1,4})(?= (?:bis|zu|plus minus) \d)", lambda m: cardinal(int(m[1])), text)
-    return _MEASUREMENT.sub(measurement, text)
+    # Resolve time-unit agreement before the generic numeric fallback.
+    text = _MEASUREMENT.sub(measurement, text)
+    return _VALUE.sub(_value, text)
+
 
 
 def parts(text):

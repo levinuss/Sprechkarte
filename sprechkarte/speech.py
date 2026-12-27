@@ -91,9 +91,13 @@ def normalize(text, dictionary):
     text = PAREN_CODE.sub(omit_redundant_code, text)
     text = re.sub(r"(?<![\w.,])(der |zur |einer |in der )?([1-9]|10)\. +(?=Generation\b)",
                   lambda m: ordinal(m) + " ", text)
-    text = re.sub(r"(?<=\d)\.(?=\d{1,2}\b)", ",", text)
+    # German thousands groups must be resolved before decimal punctuation.
+    text = re.sub(r"(?<![\w.,])[1-9]\d{0,2}\.\d{3}(?!\w|\.\d)",
+                  lambda m: m[0].replace(".", ""), text)
+    text = re.sub(r"(?<=\d)\.(?=\d+\b)", ",", text)
     text = re.sub(r"(\d+)\s*/\s*(\d+)(?= *mmHg)", r"\1 zu \2", text)
     text = re.sub(r"(?<=\d) *[–‒−-] *(?=\d)", " bis ", text)
+    text = re.sub(r"(?<!\w)(?:− *|-)(?=\d)", "minus ", text)
     text = re.sub(r"(?<=\d) */ *min\b", " pro Minute", text)
     text = re.sub(r"(?<=\d) *° +C\b", " Grad Celsius", text)
     text = re.sub(r"\bCa\.(?= *\d)", "circa ", text)

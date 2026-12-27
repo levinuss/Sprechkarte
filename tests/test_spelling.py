@@ -60,3 +60,17 @@ class SpellingTests(unittest.TestCase):
         for word in ('Stadium IV', 'Es ist', 'DOAK', 'COVID', 'Schwangerschaftswoche'):
             self.assertEqual(list(parts(word)),[(False,word)])
         self.assertEqual(sentences('Text '*31+'MRT bei MS', {'MRT':'Em Er Te'})[-1],'Em Er Te bei MS')
+
+class NumericAnswers(unittest.TestCase):
+    def test_numeric_answers(self):
+        for raw, spoken in [
+            ("0.125 mg", "null Komma eins zwei fünf Milligramm"),
+            ("42", "zweiundvierzig"), ("12.", "zwölf."),
+            ("3,05", "drei Komma null fünf"), ("−2,5 °C", "minus zwei Komma fünf Grad Celsius"),
+            ("1.000 IE", "eintausend internationale Einheiten"),
+            ("2–4 Tage", "zwei bis vier Tage"), ("3× täglich", "drei mal täglich"),
+            ("007", "null null sieben"), ("HbA1c", "HbA1c"),
+            ("12 Lücken", "zwölf Lücken"), ("5 + 7", "fünf plus sieben"),
+        ]:
+            with self.subTest(raw=raw):
+                self.assertEqual(for_voice(" ".join(sentences(raw, {}))), spoken)

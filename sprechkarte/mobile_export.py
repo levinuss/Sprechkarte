@@ -166,7 +166,7 @@ def stable_media_name(
     lang: str = DEFAULT_LANG,
 ) -> str:
     payload = json.dumps(
-        ["v1", lang, voice, round(float(speed), 2), int(bitrate_kbps), list(lines)],
+        ["v2", lang, voice, round(float(speed), 2), int(bitrate_kbps), list(lines)],
         ensure_ascii=False,
         separators=(",", ":"),
     )
