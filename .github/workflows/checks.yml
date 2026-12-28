@@ -1,0 +1,105 @@
+name: Sprechkarte checks
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]*']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 1 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test German speech, tempo, setup and updates
+        run: |
+          python -m pip install numpy imageio-ffmpeg
+          ln -s "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" "$RUNNER_TEMP/ffmpeg"
+          PATH="$RUNNER_TEMP:$PATH" python -m unittest tests/test_speech.py tests/test_spelling.py tests/test_tempo.py tests/model_test.py tests/installer_onnx_test.py tests/updates_test.py
+      - name: Check both archives
+        run: |
+          python build.py
+          python tests/check_package.py
+
+  anki:
+    if: github.event_name == 'pull_request' || github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Test both installation orders with Anki 25.09.4
+        run: |
+          python -m pip install 'aqt[qt]==25.9.4'
+          python build.py
+          python tests/ankiweb_install.py
+
+  voice:
+    needs: checks
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the packaged ONNX installer and voice
+        run: |
+          python build.py
+          python tests/check_package.py
+          python tests/voice_check.py --evaluate
+          cat voice-report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pronunciation-samples
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            voice-report/*.wav
+            voice-report/report.md
+      - if: github.ref_type == 'tag' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-packages
+          path: |
+            Sprechkarte.ankiaddon
+            Sprechkarte-AnkiWeb.ankiaddon
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: [anki, voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-packages
+      - run: sha256sum Sprechkarte.ankiaddon Sprechkarte-AnkiWeb.ankiaddon > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sprechkarte-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            Sprechkarte.ankiaddon
+            Sprechkarte-AnkiWeb.ankiaddon
+            SHA256SUMS

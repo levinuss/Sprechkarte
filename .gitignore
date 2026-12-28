@@ -24,3 +24,5 @@ local/
 .DS_Store
 /sprechkarte/onnx_models/
 /sprechkarte/trainer.py
+
+/voice-report/
